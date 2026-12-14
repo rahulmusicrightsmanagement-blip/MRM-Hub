@@ -190,18 +190,23 @@ const Entry = ({ row }) => {
   const k = KIND[e.kind] || KIND.view;
   const c = TONES[k.tone];
   const Icon = k.icon;
+  /* A view is the least important thing on this page and the most frequent,
+     so it gets one tight line; the device moves into the time's tooltip. */
+  const quiet = e.kind === 'view';
+  const where = [e.device, e.ip && `IP ${e.ip}`].filter(Boolean).join(' · ');
+  const chip = quiet ? 24 : 30;
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '72px 30px 1fr', gap: '12px', padding: '13px 0', borderBottom: `1px solid ${T.border}` }}>
-      <span style={{ fontSize: '12.5px', color: T.faint, paddingTop: '6px', whiteSpace: 'nowrap' }}>{timeOf(e.createdAt)}</span>
+    <div style={{ display: 'grid', gridTemplateColumns: `72px ${chip}px 1fr`, gap: '12px', alignItems: quiet ? 'center' : 'start', padding: quiet ? '7px 0' : '13px 0', borderBottom: `1px solid ${T.border}` }}>
+      <span style={{ fontSize: '12.5px', color: T.faint, paddingTop: quiet ? 0 : '6px', whiteSpace: 'nowrap' }} title={where || undefined}>{timeOf(e.createdAt)}</span>
       <span style={{
-        width: '30px', height: '30px', borderRadius: '8px', background: c.bg, border: `1px solid ${c.bd}`,
+        width: `${chip}px`, height: `${chip}px`, borderRadius: '8px', background: c.bg, border: `1px solid ${c.bd}`,
         display: 'flex', alignItems: 'center', justifyContent: 'center', color: c.fg,
       }}>
-        <Icon style={{ width: '14px', height: '14px' }} />
+        <Icon style={{ width: quiet ? '12px' : '14px', height: quiet ? '12px' : '14px' }} />
       </span>
-      <div style={{ minWidth: 0, paddingTop: '4px' }}>
+      <div style={{ minWidth: 0, paddingTop: quiet ? 0 : '4px' }}>
         <Sentence e={e} count={count} />
-        {e.device && <div style={{ fontSize: '11.5px', color: T.faint, marginTop: '2px' }} title={e.ip ? `IP ${e.ip}` : undefined}>{e.device}</div>}
+        {!quiet && e.device && <div style={{ fontSize: '11.5px', color: T.faint, marginTop: '2px' }} title={e.ip ? `IP ${e.ip}` : undefined}>{e.device}</div>}
         <ChangeList changes={e.changes} />
         {e.kind === 'delete' && e.hasSnapshot && <Snapshot id={e._id} />}
         {linked.length > 0 && (
@@ -339,7 +344,7 @@ const Activity = () => {
   const rangeLabel = RANGES.find((r) => r.value === range)?.label.toLowerCase();
 
   return (
-    <div>
+    <div style={{ padding: '26px 30px 50px', maxWidth: '1560px', margin: '0 auto' }}>
       <PageHeader
         title="Activity"
         subtitle="Who opened what in the hub, and every change they made, field by field."
