@@ -20,6 +20,20 @@ import Login from './pages/Login';
 import SpocManagement from './pages/SpocManagement';
 import PicklistManager from './pages/PicklistManager';
 import ClientChat from './pages/ClientChat';
+import Activity from './pages/Activity';
+import { trackActivity } from './utils/activity';
+
+/* Records each page someone opens in the activity log. Path only, not the
+   query string: filters live in the URL, and a filter click is not a visit.
+   The Activity page itself is left out, or reading the log would fill it. */
+const PageViewTracker = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (pathname.startsWith('/activity')) return;
+    trackActivity({ path: pathname });
+  }, [pathname]);
+  return null;
+};
 
 const ProtectedRoutes = () => {
   const { user, loading, isFullAccess, isGuest, hasRole } = useAuth();
@@ -45,6 +59,7 @@ const ProtectedRoutes = () => {
 
   return (
     <Layout>
+      <PageViewTracker />
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/sales-pipeline" element={<SalesPipeline />} />
@@ -60,6 +75,7 @@ const ProtectedRoutes = () => {
         <Route path="/analytics" element={<Analytics />} />
         <Route path="/spoc-management" element={<Gate fullOnly><SpocManagement /></Gate>} />
         <Route path="/picklists" element={<Gate roles={['admin']}><PicklistManager /></Gate>} />
+        <Route path="/activity" element={user.canViewActivity ? <Activity /> : <Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>

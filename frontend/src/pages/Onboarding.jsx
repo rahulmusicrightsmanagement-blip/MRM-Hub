@@ -5,6 +5,7 @@ import {
   Flame, Mail, Clock, CalendarClock,
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
+import { trackExport } from '../utils/activity';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { usePicklist } from '../context/PicklistContext';
@@ -422,6 +423,7 @@ const Onboarding = () => {
       XLSX.utils.book_append_sheet(wb, sheet, 'Onboarding');
       const stamp = new Date().toISOString().slice(0, 10);
       XLSX.writeFile(wb, `Onboarding_${scope}_${stamp}.xlsx`);
+      trackExport(`Onboarding_${scope}_${stamp}.xlsx (${data.length} rows)`);
       addToast(`Exported ${data.length} client${data.length === 1 ? '' : 's'}`);
     } catch (err) {
       console.error('Export error:', err);

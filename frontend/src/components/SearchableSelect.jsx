@@ -108,8 +108,8 @@ const SearchableSelect = ({ options = [], value, onChange, placeholder = 'Search
                     backgroundColor: o.name === value ? '#F1F6F1' : 'transparent',
                     transition: 'background-color 0.1s',
                   }}
-                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#5B7362'; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = o.name === value ? '#5B7362' : 'transparent'; }}
+                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#E8F5E9'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = o.name === value ? '#F1F6F1' : 'transparent'; }}
                 >
                   {o.initials && (
                     <div style={{

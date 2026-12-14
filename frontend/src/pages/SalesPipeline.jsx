@@ -9,6 +9,7 @@ import { useToast } from '../context/ToastContext';
 import { usePicklist } from '../context/PicklistContext';
 import { useCachedFetch, useDataCache } from '../context/DataCacheContext';
 import * as XLSX from 'xlsx';
+import { trackExport } from '../utils/activity';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useUrlState } from '../hooks/useUrlState';
 import SearchableSelect from '../components/SearchableSelect';
@@ -645,6 +646,7 @@ const SalesPipeline = () => {
       XLSX.utils.book_append_sheet(wb, sheet, 'Sales Pipeline');
       const stamp = new Date().toISOString().slice(0, 10);
       XLSX.writeFile(wb, `Sales_Pipeline_${scope}_${stamp}.xlsx`);
+      trackExport(`Sales_Pipeline_${scope}_${stamp}.xlsx (${data.length} rows)`);
       addToast(`Exported ${data.length} lead${data.length === 1 ? '' : 's'}`);
     } catch (err) {
       console.error('Export error:', err);

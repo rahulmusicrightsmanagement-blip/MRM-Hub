@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { usePicklist } from '../context/PicklistContext';
 import { useGuestGuard } from '../hooks/useGuestGuard';
+import { TONES } from '../theme';
 
 /* ═══════════════════════════════════════════
    CONSTANTS & HELPERS
@@ -189,10 +190,10 @@ const FilterDropdown = ({ value, options, onChange, width = 170 }) => {
                 style={{
                   display: 'flex', alignItems: 'center', gap: '8px', width: '100%', padding: '8px 12px', border: 'none',
                   borderRadius: '6px', backgroundColor: value === opt ? '#256B29' : 'transparent',
-                  color: value === opt ? 'white' : '#fff', fontSize: '13px', cursor: 'pointer', textAlign: 'left',
+                  color: value === opt ? 'white' : '#1B5E20', fontSize: '13px', cursor: 'pointer', textAlign: 'left',
                 }}
-                onMouseEnter={(e) => { if (value !== opt) e.target.style.backgroundColor = '#1B5E20'; }}
-                onMouseLeave={(e) => { if (value !== opt) e.target.style.backgroundColor = 'transparent'; }}
+                onMouseEnter={(e) => { if (value !== opt) e.currentTarget.style.backgroundColor = '#E8F5E9'; }}
+                onMouseLeave={(e) => { if (value !== opt) e.currentTarget.style.backgroundColor = 'transparent'; }}
               >
                 {value === opt && <Check style={{ width: 14, height: 14 }} />}
                 {opt}
@@ -663,7 +664,7 @@ const AgendaView = ({ tasks, weekDays, onTaskClick, dateMode }) => {
                         cursor: 'pointer', transition: 'background-color 0.15s',
                         opacity: t.completed ? 0.6 : 1,
                       }}
-                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#1B5E20'; }}
+                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = TONES.grey.bg; }}
                       onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = t.completed ? 'rgba(100,100,100,0.1)' : (tdlColor ? tdlColor.cardBg : '#FFFFFF'); }}
                     >
                       <div style={{ width: '60px', fontSize: '12px', color: t.completed ? '#5B7362' : '#4A6851', fontWeight: 600, textDecoration: t.completed ? 'line-through' : 'none' }}>{dateMode === 'deadline' ? 'Due' : to12h(t.startTime)}</div>

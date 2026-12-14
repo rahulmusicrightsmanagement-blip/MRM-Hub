@@ -11,6 +11,7 @@ import {
   Clock,
   Activity,
 } from 'lucide-react';
+import { TONES } from '../theme';
 
 /* ─── Shared styles ─── */
 const cardStyle = {
@@ -273,7 +274,7 @@ const Dashboard = () => {
                 key={i}
                 style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderRadius: '8px', cursor: 'pointer', transition: 'background 0.15s' }}
                 onClick={() => navigate('/sales-pipeline')}
-                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#1B5E20'; }}
+                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = TONES.grey.bg; }}
                 onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
               >
                 <div style={{ minWidth: 0 }}>

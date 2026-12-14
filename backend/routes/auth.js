@@ -3,6 +3,26 @@ const jwt = require('jsonwebtoken');
 const speakeasy = require('speakeasy');
 const User = require('../models/User');
 const { auth } = require('../middleware/auth');
+const { getActivityContext, isActivityOwner } = require('../utils/activityContext');
+const { record } = require('../utils/activityPlugin');
+
+/* The user as the frontend sees it, plus whether they may open the activity log. */
+const publicUser = (user) => ({ ...user.toJSON(), canViewActivity: isActivityOwner(user) });
+
+/* Sign-ins go in the activity log. A failed one is recorded against the account
+   it tried, or against the typed email when there is no such account. */
+const logSignIn = (ok, email, user, reason) => {
+  const ctx = getActivityContext();
+  record({
+    kind: ok ? 'login' : 'login_failed',
+    area: 'Sign in',
+    summary: ok ? 'signed in' : `failed to sign in (${reason})`,
+    meta: ok ? undefined : { email: String(email || '').slice(0, 200), reason },
+  }, {
+    ...ctx,
+    user: { id: user ? String(user._id) : '', name: user ? user.name : 'Unknown person', email: user ? user.email : String(email || '').slice(0, 200) },
+  });
+};
 
 const router = express.Router();
 
@@ -17,14 +37,21 @@ router.post('/login', async (req, res) => {
     }
 
     const user = await User.findOne({ email: email.toLowerCase().trim() });
-    if (!user) return res.status(401).json({ message: 'Invalid email or password' });
+    if (!user) {
+      logSignIn(false, email, null, 'no such account');
+      return res.status(401).json({ message: 'Invalid email or password' });
+    }
 
     if (!user.isActive) {
+      logSignIn(false, email, user, 'account deactivated');
       return res.status(403).json({ message: 'Account deactivated. Contact admin.' });
     }
 
     const isMatch = await user.comparePassword(password);
-    if (!isMatch) return res.status(401).json({ message: 'Invalid email or password' });
+    if (!isMatch) {
+      logSignIn(false, email, user, 'wrong password');
+      return res.status(401).json({ message: 'Invalid email or password' });
+    }
 
     // If user has TOTP enabled, require OTP
     if (user.totpSecret) {
@@ -40,6 +67,7 @@ router.post('/login', async (req, res) => {
       });
 
       if (!isValid) {
+        logSignIn(false, email, user, 'wrong authenticator code');
         return res.status(401).json({ message: 'Invalid OTP. Please check your authenticator app.' });
       }
     }
@@ -50,9 +78,11 @@ router.post('/login', async (req, res) => {
       { expiresIn: '7d' }
     );
 
+    logSignIn(true, email, user);
+
     res.json({
       token,
-      user: user.toJSON(),
+      user: publicUser(user),
     });
   } catch (err) {
     console.error('Login error:', err);
@@ -63,7 +93,7 @@ router.post('/login', async (req, res) => {
 // GET /api/auth/me  — get current user profile
 router.get('/me', auth, async (req, res) => {
   try {
-    res.json({ user: req.user.toJSON() });
+    res.json({ user: publicUser(req.user) });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }

@@ -1,5 +1,6 @@
 const express = require('express');
 const multer = require('multer');
+const { keepContext } = require('../utils/activityContext');
 const SocietyRegistration = require('../models/SocietyRegistration');
 const Task = require('../models/Task');
 const OnboardingEntry = require('../models/OnboardingEntry');
@@ -481,7 +482,7 @@ const STEP_DISPLAY_NAMES = {
 };
 
 // POST /api/societyregs/:id/upload — upload file for a step
-router.post('/:id/upload', auth, denyGuest, upload.single('file'), async (req, res) => {
+router.post('/:id/upload', auth, denyGuest, keepContext(upload.single('file')), async (req, res) => {
   try {
     const reg = await SocietyRegistration.findById(req.params.id);
     if (!reg) return res.status(404).json({ message: 'Registration not found' });
