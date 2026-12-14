@@ -1,5 +1,6 @@
 const express = require('express');
 const multer = require('multer');
+const { keepContext } = require('../utils/activityContext');
 const Royalty = require('../models/Royalty');
 const { auth, denyGuest } = require('../middleware/auth');
 const { fileFilter } = require('../middleware/uploadSanitizer');
@@ -121,7 +122,7 @@ router.put('/:id/months', auth, denyGuest, async (req, res) => {
 });
 
 // POST /api/royalty/:id/upload — upload file for a specific year+month
-router.post('/:id/upload', auth, denyGuest, upload.single('file'), async (req, res) => {
+router.post('/:id/upload', auth, denyGuest, keepContext(upload.single('file')), async (req, res) => {
   try {
     const client = await Royalty.findById(req.params.id);
     if (!client) return res.status(404).json({ message: 'Client not found' });
@@ -154,7 +155,7 @@ router.post('/:id/upload', auth, denyGuest, upload.single('file'), async (req, r
 });
 
 // POST /api/royalty/:id/upload-document — upload client-level document to GDrive
-router.post('/:id/upload-document', auth, denyGuest, upload.single('file'), async (req, res) => {
+router.post('/:id/upload-document', auth, denyGuest, keepContext(upload.single('file')), async (req, res) => {
   try {
     const client = await Royalty.findById(req.params.id);
     if (!client) return res.status(404).json({ message: 'Client not found' });

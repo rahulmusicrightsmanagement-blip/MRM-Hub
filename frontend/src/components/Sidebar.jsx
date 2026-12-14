@@ -16,6 +16,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Eye,
+  History,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { APP_VERSION } from '../version';
@@ -75,6 +76,9 @@ const NAV_GROUPS = [
     items: [
       { name: 'SPOC Management', path: '/spoc-management', icon: ShieldCheck, fullAccessOnly: true, badge: 'Lead' },
       { name: 'Picklist Manager', path: '/picklists', icon: List, adminOnly: true, badge: 'Admin' },
+      /* The activity log: who opened and changed what. One account only —
+         the backend enforces it; this just keeps the link out of view. */
+      { name: 'Activity', path: '/activity', icon: History, ownerOnly: true, badge: 'You' },
     ],
   },
 ];
@@ -119,11 +123,12 @@ const Sidebar = () => {
   }, []);
 
   const canSee = useCallback((item) => {
+    if (item.ownerOnly) return !!user?.canViewActivity;
     if (isGuest) return true; // guests can view all pages
     if (item.fullAccessOnly) return isFullAccess;
     if (item.adminOnly) return hasRole('admin');
     return true;
-  }, [isGuest, isFullAccess, hasRole]);
+  }, [isGuest, isFullAccess, hasRole, user]);
 
   /* Filter the items first, then drop any group left with nothing in it — a
      caption over an empty run is a heading for content that is not there. */

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Plus, X, ArrowRight, Upload, FileText, Eye, Trash2, MessageSquarePlus, Edit3, Filter, ChevronDown, Search, Download } from 'lucide-react';
 import * as XLSX from 'xlsx';
+import { trackExport, trackActivity } from '../utils/activity';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { usePicklist } from '../context/PicklistContext';
@@ -10,6 +11,7 @@ import { withApiBase } from '../utils/api';
 import SearchableSelect from '../components/SearchableSelect';
 import Pagination from '../components/Pagination';
 import { useNotificationDeeplink } from '../hooks/useNotificationDeeplink';
+import { TONES } from '../theme';
 
 // SOCIETIES is now loaded from picklist — see SocietyReg component
 
@@ -1139,6 +1141,7 @@ const SocietyReg = () => {
 
       const stamp = new Date().toISOString().slice(0, 10);
       XLSX.writeFile(wb, `Society_${fileSuffix}_${stamp}.xlsx`);
+      trackExport(`Society_${fileSuffix}_${stamp}.xlsx (${rows.length} rows)`);
       addToast(`Exported ${rows.length} client${rows.length === 1 ? '' : 's'} to Excel`, 'success');
     } catch (err) {
       console.error('Export error:', err);
@@ -1279,9 +1282,15 @@ const SocietyReg = () => {
             <tbody>
               {pagedMembers.map((member) => (
                 <tr key={member._id || member.name} style={{ cursor: 'pointer', transition: 'background 0.15s' }}
-                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#1B5E20'; }}
+                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = TONES.grey.bg; }}
                   onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
-                  onClick={() => setSelectedMember(member)}>
+                  onClick={(e) => {
+                    /* Clear the hover now: the modal covers the row, so its
+                       mouseleave never fires and the tint would stick. */
+                    e.currentTarget.style.backgroundColor = 'transparent';
+                    setSelectedMember(member);
+                    trackActivity({ area: 'Society Reg.', recordId: member._id || '', recordName: member.name });
+                  }}>
                   <td style={{ padding: '14px 18px', fontSize: '14px', fontWeight: 600, color: '#1B5E20', borderBottom: '1px solid rgba(165, 214, 167, 0.55)', position: 'sticky', left: 0, backgroundColor: '#E8F5E9', zIndex: 1 }}>
                     {member.name}
                   </td>

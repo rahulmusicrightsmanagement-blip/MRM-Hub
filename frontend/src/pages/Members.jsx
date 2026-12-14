@@ -5,6 +5,7 @@ import {
   AlertTriangle, CheckCircle2, ArrowRight, Users, IdCard, Sparkles, Handshake,
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
+import { trackExport } from '../utils/activity';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { usePicklist } from '../context/PicklistContext';
@@ -756,7 +757,9 @@ const Members = () => {
         { wch: 14 }, { wch: 18 }, { wch: 14 }, { wch: 14 }, { wch: 18 }, { wch: 18 }, { wch: 14 }];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, sheet, 'Members');
-      XLSX.writeFile(wb, `Members_${scope}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      const fileName = `Members_${scope}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      trackExport(`${fileName} (${data.length} rows)`);
       addToast(`Exported ${data.length} member${data.length === 1 ? '' : 's'}`);
     } catch (err) {
       console.error('Export error:', err);

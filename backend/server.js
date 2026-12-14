@@ -10,6 +10,12 @@ require('dotenv').config();
 const stripInternals = require('./utils/mongoSanitize');
 mongoose.plugin(stripInternals);
 
+// Activity log: records every create / edit / delete with who did it. Must be
+// registered before any model is compiled, i.e. before the routes are required.
+mongoose.plugin(require('./utils/activityPlugin'));
+require('./models/ActivityLog');
+const { activityContext } = require('./utils/activityContext');
+
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
 const memberRoutes = require('./routes/members');
@@ -23,6 +29,7 @@ const taskRoutes = require('./routes/tasks');
 const notificationRoutes = require('./routes/notifications');
 const picklistRoutes = require('./routes/picklists');
 const clientMessageRoutes = require('./routes/clientMessages');
+const activityRoutes = require('./routes/activity');
 const { startTaskEmailCron } = require('./utils/taskEmailCron');
 const { startBackupCron } = require('./utils/backupCron');
 const { verifyConfiguredFolders } = require('./utils/gdrive');
@@ -80,6 +87,9 @@ app.use('/api/', rateLimit({ windowMs: 15 * 60 * 1000, max: 3000, standardHeader
 // Body parser
 app.use(express.json());
 
+// Opens the per-request store the activity log reads "who" from (after body parsing — see activityContext.js)
+app.use('/api/', activityContext);
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
@@ -94,6 +104,7 @@ app.use('/api/tasks', taskRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/picklists', picklistRoutes);
 app.use('/api/client-messages', clientMessageRoutes);
+app.use('/api/activity', activityRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));

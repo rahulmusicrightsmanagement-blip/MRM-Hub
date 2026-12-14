@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import * as XLSX from 'xlsx';
+import { trackExport } from '../utils/activity';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
@@ -59,6 +60,7 @@ const downloadExcel = (title, rows, headers, meta = {}) => {
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Report');
   XLSX.writeFile(workbook, `${title.replace(/\s+/g, '_')}.xlsx`);
+  trackExport(`${title.replace(/\s+/g, '_')}.xlsx`);
 };
 
 const downloadPdf = (title, rows, headers, meta = {}) => {

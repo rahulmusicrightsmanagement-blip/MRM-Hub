@@ -6,10 +6,12 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { withApiBase } from '../utils/api';
+import { trackActivity } from '../utils/activity';
 import { useNotificationDeeplink } from '../hooks/useNotificationDeeplink';
 import { useCachedFetch, useDataCache } from '../context/DataCacheContext';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import Pagination from '../components/Pagination';
+import { TONES } from '../theme';
 
 const CONTRACT_COLORS = { Royalty: '#2E7D32', Retainer: '#0D47A1', 'Work-Based': '#7A4400', Inhouse: '#256B29' };
 const FALLBACK_AVATAR_COLORS = ['#1B5E20', '#2E7D32', '#7A4400', '#AD1457', '#0D47A1', '#BF360C', '#256B29', '#004D40'];
@@ -172,7 +174,7 @@ const MonthRow = ({ clientId, year, month, data, authFetch, token, onUpdate, add
           display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 16px',
           cursor: 'pointer', transition: 'background 0.15s',
         }}
-        onMouseEnter={(e) => { e.currentTarget.style.background = '#1B5E20'; }}
+        onMouseEnter={(e) => { e.currentTarget.style.background = TONES.grey.bg; }}
         onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
       >
         {expanded ? <ChevronDown size={14} color="#4A6851" /> : <ChevronRight size={14} color="#4A6851" />}
@@ -760,7 +762,10 @@ const Royalty = () => {
     expectedType: ['royalty', 'music'],
     records: clients,
     isReady: loaded,
-    onOpen: (c) => setSelectedClient(c),
+    onOpen: (c) => {
+      setSelectedClient(c);
+      trackActivity({ area: 'Music Works', recordId: c?._id || '', recordName: c?.clientName || '' });
+    },
     onMissing: () => addToast('This music works client is no longer available.', 'error'),
   });
 

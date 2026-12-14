@@ -1,5 +1,6 @@
 const express = require('express');
 const multer = require('multer');
+const { keepContext } = require('../utils/activityContext');
 const OnboardingEntry = require('../models/OnboardingEntry');
 const Lead = require('../models/Lead');
 const Member = require('../models/Member');
@@ -493,7 +494,7 @@ router.delete('/:id/documents/:docId', auth, denyGuest, async (req, res) => {
 });
 
 // POST /api/onboarding/:id/documents/:docId/upload  — upload file for a document
-router.post('/:id/documents/:docId/upload', auth, denyGuest, upload.single('file'), async (req, res) => {
+router.post('/:id/documents/:docId/upload', auth, denyGuest, keepContext(upload.single('file')), async (req, res) => {
   try {
     const entry = await OnboardingEntry.findById(req.params.id);
     if (!entry) return res.status(404).json({ message: 'Entry not found' });
@@ -545,7 +546,7 @@ router.post('/:id/documents/:docId/upload', auth, denyGuest, upload.single('file
    ═══════════════════════════════════════════════ */
 
 // POST /api/onboarding/:id/contract/upload  — upload signed contract
-router.post('/:id/contract/upload', auth, denyGuest, upload.single('file'), async (req, res) => {
+router.post('/:id/contract/upload', auth, denyGuest, keepContext(upload.single('file')), async (req, res) => {
   try {
     const entry = await OnboardingEntry.findById(req.params.id);
     if (!entry) return res.status(404).json({ message: 'Entry not found' });

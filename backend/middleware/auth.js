@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { setActivityUser } = require('../utils/activityContext');
 
 // Verify JWT token
 const auth = async (req, res, next) => {
@@ -14,6 +15,7 @@ const auth = async (req, res, next) => {
     if (!user.isActive) return res.status(401).json({ message: 'Account deactivated. Contact admin.' });
 
     req.user = user;
+    setActivityUser(user);
     next();
   } catch (err) {
     res.status(401).json({ message: 'Token is not valid' });
